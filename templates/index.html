@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INFOVERSE.ID | Media Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <a
+            class="admin-shortcut"
+            href="{{ url_for('admin_login') }}"
+            aria-label="Login admin"
+            title="Login admin"
+        >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"/>
+            </svg>
+        </a>
+
+        <header class="hero">
+            <div>
+                <p class="eyebrow">INFOVERSE.ID</p>
+                <h1>Bangun kepercayaan brand Anda lewat jaringan publikasi yang kuat, terarah, dan mudah direncanakan.</h1>
+                <p class="hero-copy">
+                    Lihat terlebih dahulu publikasi terbaru, bukti tayang, dan kekuatan distribusi INFOVERSE.ID. Saat Anda sudah yakin, lanjutkan ke tab pemesanan untuk merancang campaign yang paling sesuai dengan target dan budget.
+                </p>
+                <div class="hero-actions">
+                    <button class="hero-link-button active" type="button" data-tab-target="portfolio-tab">
+                        Lihat Berita
+                    </button>
+                    <button class="hero-link-button" type="button" data-tab-target="order-tab">
+                        Rencanakan Campaign
+                    </button>
+                </div>
+            </div>
+            <div class="hero-card">
+                <h2>Jaringan Media</h2>
+                <ul>
+                    {% for summary in category_summaries %}
+                    <li>{{ summary.name }}: {{ summary.price_label }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </header>
+
+        <section class="tab-shell">
+            <div class="tab-switcher" role="tablist" aria-label="Navigasi halaman">
+                <button
+                    id="portfolio-tab-button"
+                    class="tab-button active"
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    aria-controls="portfolio-tab"
+                    data-tab-target="portfolio-tab"
+                >
+                    Berita & Kredibilitas
+                </button>
+                <button
+                    id="order-tab-button"
+                    class="tab-button"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="order-tab"
+                    data-tab-target="order-tab"
+                >
+                    Rencana & Pemesanan
+                </button>
+            </div>
+
+            <section id="portfolio-tab" class="tab-panel active" role="tabpanel" aria-labelledby="portfolio-tab-button">
+                <section class="portfolio-showcase">
+                    <div class="portfolio-heading">
+                        <div>
+                            <p class="section-kicker">Berita & Kredibilitas</p>
+                            <h2>Bantu Anda menilai kualitas publikasi dan jangkauan media sebelum memulai campaign.</h2>
+                            <p>
+                                Di sini Anda bisa melihat publikasi yang sudah tayang, memahami karakter jaringan media yang tersedia, lalu menentukan pilihan campaign dengan rasa lebih yakin dan terarah.
+                            </p>
+                        </div>
+                        <div class="trust-points">
+                            {% for point in trust_points %}
+                            <div class="trust-point">{{ point }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="trust-stats-grid">
+                        {% for stat in trust_stats %}
+                        <div class="trust-stat-card">
+                            <strong>{{ stat.value }}</strong>
+                            <span>{{ stat.label }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="news-showcase">
+                        <div class="section-heading news-heading">
+                            <div>
+                                <h2>Publikasi Terbaru</h2>
+                                <p>Lihat hasil tayang terbaru untuk menilai kualitas placement, kekuatan distribusi, dan relevansi media yang kami kelola.</p>
+                            </div>
+                        </div>
+                        <div class="news-grid">
+                            {% for item in latest_news %}
+                            <article class="news-card">
+                                <span class="portfolio-label">{{ item.impact }}</span>
+                                <h3>{{ item.title }}</h3>
+                                <p class="portfolio-client">{{ item.outlet }}</p>
+                                <p class="portfolio-description">{{ item.summary }}</p>
+                                <div class="news-meta">
+                                    <span>{{ item.published_at }}</span>
+                                    <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">Lihat publikasi</a>
+                                </div>
+                            </article>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </section>
+            </section>
+
+            <section id="order-tab" class="tab-panel" role="tabpanel" aria-labelledby="order-tab-button" hidden>
+                <main class="grid-layout">
+                    <section class="panel">
+                        <h2>Rencanakan Campaign</h2>
+                        <div class="field-group">
+                            <label for="customer-name">Nama Klien</label>
+                            <input id="customer-name" type="text" placeholder="Masukkan nama klien">
+                        </div>
+                        <div class="field-group">
+                            <label for="budget">Budget Campaign (IDR)</label>
+                            <input id="budget" type="number" min="0" step="1000" placeholder="Contoh: 3000000">
+                        </div>
+                        <div class="field-group">
+                            <label for="recommendation-strategy">Strategi Rekomendasi</label>
+                            <select id="recommendation-strategy">
+                                <option value="smart">Smart Mix: 1 Tier 1 wajib, sisanya disesuaikan</option>
+                                <option value="mode">Mode Focus: full mengikuti tujuan campaign</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label for="campaign-mode">Mode Campaign</label>
+                            <select id="campaign-mode">
+                                <option value="branding">Branding</option>
+                                <option value="viral">Viral</option>
+                                <option value="seo">SEO</option>
+                            </select>
+                        </div>
+                        <button id="recommend-button" class="planner-button" type="button">
+                            Susun Paket Otomatis
+                        </button>
+                        <div id="budget-warning" class="warning-message hidden"></div>
+
+                        <div class="planner-card">
+                            <div class="section-heading planner-heading">
+                                <h3>Rekomendasi Media</h3>
+                                <span id="recommendation-badge" class="pill">Belum ada</span>
+                            </div>
+                            <p id="recommendation-note" class="planner-note">
+                                Masukkan budget, pilih strategi campaign, lalu biarkan sistem membantu menyusun kombinasi media yang paling sesuai.
+                            </p>
+                            <ul id="recommendation-list" class="recommendation-list">
+                                <li class="empty-state">Belum ada rekomendasi paket.</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="panel">
+                        <div class="section-heading">
+                            <h2>Pilihan Media</h2>
+                            <span id="catalog-count" class="pill">{{ media_items | length }} Item</span>
+                        </div>
+                        <div class="media-toolbar">
+                            <div class="field-group media-search-group">
+                                <label for="media-search">Cari Media</label>
+                                <input id="media-search" type="text" placeholder="Cari nama media atau akun sosial">
+                            </div>
+                            <div class="media-filters" id="media-filters">
+                                <button type="button" class="filter-chip active" data-filter="all">Semua</button>
+                                {% for group in media_groups %}
+                                <button type="button" class="filter-chip" data-filter="{{ group.name }}">{{ group.name }}</button>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="media-groups" id="media-list">
+                            {% for group in media_groups %}
+                            <details
+                                class="media-group"
+                                data-category="{{ group.name }}"
+                                {% if loop.index <= 2 %}open{% endif %}
+                            >
+                                <summary class="media-group-summary">
+                                    <div>
+                                        <strong>{{ group.name }}</strong>
+                                        <span>{{ group.count }} media</span>
+                                    </div>
+                                    <span class="media-group-price">
+                                        {% for summary in category_summaries %}
+                                            {% if summary.name == group.name %}
+                                                {{ summary.price_label }}
+                                            {% endif %}
+                                        {% endfor %}
+                                    </span>
+                                </summary>
+                                <div class="media-list">
+                                    {% for item in group.media_items %}
+                                    <label
+                                        class="media-item"
+                                        data-media-name="{{ item.name | lower }}"
+                                        data-media-category="{{ item.category }}"
+                                    >
+                                        <div class="media-item-main">
+                                            <input
+                                                type="checkbox"
+                                                class="media-checkbox"
+                                                value="{{ item.id }}"
+                                                data-name="{{ item.name }}"
+                                                data-category="{{ item.category }}"
+                                                data-price="{{ item.price }}"
+                                            >
+                                            <div>
+                                                <span class="media-name">{{ item.name }}</span>
+                                                <span class="media-category">{{ item.category }}</span>
+                                            </div>
+                                        </div>
+                                        <span class="media-price">IDR {{ "{:,}".format(item.price).replace(",", ".") }}</span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </details>
+                            {% endfor %}
+                        </div>
+                    </section>
+
+                    <section class="panel summary-panel">
+                        <div class="section-heading">
+                            <h2>Ringkasan Campaign</h2>
+                            <span class="pill accent">Update Langsung</span>
+                        </div>
+
+                        <div class="invoice-block">
+                            <div class="invoice-row">
+                                <span>Klien</span>
+                                <strong id="summary-name">-</strong>
+                            </div>
+                            <div class="invoice-items">
+                                <div class="invoice-items-header">
+                                    <span>Media Terpilih</span>
+                                    <span>Harga</span>
+                                </div>
+                                <ul id="selected-media-list" class="selected-media-list">
+                                    <li class="empty-state">Belum ada media yang dipilih.</li>
+                                </ul>
+                            </div>
+                            <div class="invoice-row total-row">
+                                <span>Total</span>
+                                <strong id="total-price">IDR 0</strong>
+                            </div>
+                        </div>
+
+                        <button id="whatsapp-button" class="whatsapp-button" type="button">
+                            Kirim ke WhatsApp
+                        </button>
+                    </section>
+                </main>
+
+                <section class="portfolio-showcase order-showcase">
+                    <div class="section-heading news-heading">
+                        <div>
+                            <h2>Pilihan Strategi Campaign</h2>
+                            <p>Gunakan referensi strategi ini untuk memahami karakter paket sebelum menentukan kombinasi media yang paling sesuai.</p>
+                        </div>
+                    </div>
+                    <div class="portfolio-grid">
+                        {% for item in portfolio_items %}
+                        <article class="portfolio-card">
+                            <span class="portfolio-label">Strategi Rekomendasi</span>
+                            <h3>{{ item.title }}</h3>
+                            <p class="portfolio-client">{{ item.client }}</p>
+                            <div class="portfolio-meta">
+                                <span>Komposisi media</span>
+                                <strong>{{ item.media_mix }}</strong>
+                            </div>
+                            <div class="portfolio-meta">
+                                <span>Nilai utama</span>
+                                <strong>{{ item.result }}</strong>
+                            </div>
+                            <p class="portfolio-description">{{ item.description }}</p>
+                        </article>
+                        {% endfor %}
+                    </div>
+                </section>
+            </section>
+        </section>
+    </div>
+
+    <script>
+        window.MEDIA_ITEMS = {{ media_items | tojson }};
+        window.APP_CONFIG = {
+            whatsappNumber: "{{ whatsapp_number }}"
+        };
+    </script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

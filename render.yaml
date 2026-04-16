@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: infoverse-id
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT wsgi:application
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.9
+      - key: INFOVERSE_SECURE_COOKIE
+        value: "1"
+      - key: INFOVERSE_DATABASE_PATH
+        value: /var/data/latest_news.db
+      - key: INFOVERSE_SECRET_KEY
+        generateValue: true
+      - key: INFOVERSE_ADMIN_PASSWORD
+        sync: false
+    disk:
+      name: infoverse-data
+      mountPath: /var/data
+      sizeGB: 1

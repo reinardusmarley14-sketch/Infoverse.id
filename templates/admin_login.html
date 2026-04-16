@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INFOVERSE.ID | Login Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <section class="admin-login-shell">
+            <div class="panel admin-login-panel">
+                <p class="eyebrow">Admin Login</p>
+                <h1>Masuk ke dashboard INFOVERSE.ID</h1>
+                <p class="hero-copy">
+                    Dashboard admin dipakai untuk mengelola berita terbaru yang tampil di tab portofolio publik.
+                </p>
+
+                {% if status == "invalid" %}
+                <div class="warning-message">Password admin tidak cocok.</div>
+                {% elif status == "logged_out" %}
+                <div class="trust-point">Anda sudah logout dari dashboard admin.</div>
+                {% endif %}
+
+                <form class="admin-form" method="post" action="{{ url_for('admin_login_submit') }}">
+                    <input type="hidden" name="next_url" value="{{ next_url }}">
+                    <div class="field-group">
+                        <label for="password">Password Admin</label>
+                        <input id="password" name="password" type="password" placeholder="Masukkan password admin" required>
+                    </div>
+                    <button class="planner-button" type="submit">Masuk</button>
+                </form>
+
+                <a class="hero-link-text" href="{{ url_for('index') }}">Kembali ke website publik</a>
+            </div>
+        </section>
+    </div>
+</body>
+</html>

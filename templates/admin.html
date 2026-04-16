@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INFOVERSE.ID | Dashboard Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero admin-hero">
+            <div>
+                <p class="eyebrow">Dashboard Admin</p>
+                <h1>Kelola berita terbaru yang tampil di halaman publik.</h1>
+                <p class="hero-copy">
+                    Tambahkan judul berita, nama media, ringkasan, dan link publikasi. Setiap item yang Anda input akan langsung muncul di halaman publik sebagai bukti kredibilitas terbaru.
+                </p>
+                <div class="hero-actions">
+                    <a class="hero-link-button active" href="{{ url_for('index') }}">Kembali ke Website</a>
+                    <form method="post" action="{{ url_for('admin_logout') }}">
+                        <button class="hero-link-button" type="submit">Logout</button>
+                    </form>
+                </div>
+            </div>
+            <div class="hero-card">
+                <h2>Status</h2>
+                {% if status == "added" %}
+                <p class="admin-status success">Berita terbaru berhasil ditambahkan.</p>
+                {% elif status == "updated" %}
+                <p class="admin-status success">Berita berhasil diperbarui.</p>
+                {% elif status == "deleted" %}
+                <p class="admin-status success">Berita berhasil dihapus.</p>
+                {% elif status == "invalid" %}
+                <p class="admin-status error">Judul, media, dan link wajib diisi.</p>
+                {% elif status == "not_found" %}
+                <p class="admin-status error">Berita yang ingin diedit tidak ditemukan.</p>
+                {% else %}
+                <p class="admin-status">Isi form di bawah untuk memperbarui berita terbaru di halaman publik.</p>
+                {% endif %}
+            </div>
+        </header>
+
+        <main class="admin-layout">
+            <section class="panel">
+                <div class="section-heading">
+                    <h2>{% if editing_item %}Edit Berita{% else %}Tambah Berita{% endif %}</h2>
+                    {% if editing_item %}
+                    <a class="hero-link-text" href="{{ url_for('admin_dashboard') }}">Batal</a>
+                    {% endif %}
+                </div>
+                <form
+                    class="admin-form"
+                    method="post"
+                    action="{% if editing_item %}{{ url_for('update_news_item', news_id=editing_item.id) }}{% else %}{{ url_for('add_news_item') }}{% endif %}"
+                >
+                    <div class="field-group">
+                        <label for="title">Judul Berita</label>
+                        <input id="title" name="title" type="text" placeholder="Contoh: Kampanye nasional tayang di Tier 1" value="{{ editing_item.title if editing_item else '' }}" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="outlet">Nama Media</label>
+                        <input id="outlet" name="outlet" type="text" placeholder="Contoh: Republika" value="{{ editing_item.outlet if editing_item else '' }}" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="link">Link Berita</label>
+                        <input id="link" name="link" type="url" placeholder="https://..." value="{{ editing_item.link if editing_item else '' }}" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="impact">Label Dampak</label>
+                        <input id="impact" name="impact" type="text" placeholder="Contoh: Highlight nasional" value="{{ editing_item.impact if editing_item else '' }}">
+                    </div>
+                    <div class="field-group">
+                        <label for="published_at">Tanggal Publikasi</label>
+                        <input id="published_at" name="published_at" type="date" value="{{ editing_item.published_at if editing_item else '' }}">
+                    </div>
+                    <div class="field-group">
+                        <label for="summary">Ringkasan</label>
+                        <textarea id="summary" name="summary" rows="5" placeholder="Tuliskan ringkasan singkat mengapa berita ini penting untuk menunjukkan kredibilitas Anda.">{{ editing_item.summary if editing_item else '' }}</textarea>
+                    </div>
+                    <button class="planner-button" type="submit">{% if editing_item %}Update Berita{% else %}Simpan Berita{% endif %}</button>
+                </form>
+            </section>
+
+            <section class="panel">
+                <div class="section-heading">
+                    <h2>Berita Aktif</h2>
+                    <span class="pill">{{ latest_news | length }} item</span>
+                </div>
+                <div class="admin-news-list">
+                    {% for item in latest_news %}
+                    <article class="admin-news-card">
+                        <div>
+                            <span class="portfolio-label">{{ item.impact }}</span>
+                            <h3>{{ item.title }}</h3>
+                            <p class="portfolio-client">{{ item.outlet }}</p>
+                            <p class="portfolio-description">{{ item.summary }}</p>
+                            <div class="news-meta">
+                                <span>{{ item.published_at }}</span>
+                                <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">Buka link</a>
+                            </div>
+                        </div>
+                        <div class="admin-news-actions">
+                            <a class="admin-edit-button" href="{{ url_for('admin_dashboard', edit=item.id) }}">Edit</a>
+                            <form method="post" action="{{ url_for('delete_news_item', news_id=item.id) }}">
+                                <button class="admin-delete-button" type="submit">Hapus</button>
+                            </form>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>
